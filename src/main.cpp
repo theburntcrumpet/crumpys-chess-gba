@@ -35,6 +35,7 @@
 #include "crumpy_font.h"
 #include "chess_rules.h"
 #include "mc_engine.h"
+#include "ai_engine.h"
 
 namespace
 {
@@ -71,27 +72,32 @@ constexpr int z_last = 20;
 // Settings
 // ---------------------------------------------------------------------------
 enum class mode_type { play_white, play_black, two_player };
-constexpr int level_count = 3;
+constexpr int level_count = 6;
 
 struct level_info
 {
     const char* name;
-    mc::search_settings search;
+    ai::search_settings search;
 };
 
-// Search settings per level. Plies 0 and 1 always finish; the time budget
-// caps everything deeper. MicroChess manages roughly 1,000 positions a second
-// on the GBA, so the budget is what really sets the strength.
+// CPU levels (mcu-max). node_max sets the strength; node_hard_max caps the
+// time (mcu-max searches about 1,200 nodes a second on the GBA). The two
+// lowest levels search one ply and sometimes play a random move. Tuned with
+// tests/ai_match: each level beats the one before it 59-79% of the time, and
+// even Novice beats the old MicroChess Normal level.
 constexpr level_info levels[level_count] = {
-    { "Easy",   { 1, 2, 2, 60, 10,  800 } },
-    { "Normal", { 2, 3, 3,  0,  0, 3000 } },
-    { "Hard",   { 3, 4, 4,  0,  0, 7000 } },
+    { "Novice", {   20,   100,  1, 50 } },    // instant
+    { "Easy",   {   30,   200,  1, 25 } },    // instant
+    { "Casual", {  100,   400,  2, 10 } },    // about 0.2s
+    { "Normal", {  600,  2400, 30,  0 } },    // about 1s, at most 2s
+    { "Hard",   { 2500,  7000, 30,  0 } },    // about 4s, at most 6s
+    { "Expert", { 5000, 12000, 30,  0 } },    // about 7s, at most 10s
 };
 
 struct settings_type
 {
     mode_type mode = mode_type::play_white;
-    int level = 1;
+    int level = 3;
 };
 
 settings_type settings;
@@ -849,6 +855,7 @@ private:
     void menu()
     {
         mc::new_game(rng_state);
+        ai::new_game();
         undo_count = 0;
 
         _view.reset();
@@ -947,6 +954,7 @@ private:
     void play()
     {
         mc::new_game(rng_state);
+        ai::new_game();
         undo_count = 0;
         _view->refresh_labels();
         _view->rebuild_pieces();
@@ -1181,6 +1189,8 @@ private:
             return false;
         }
 
+        ai::resync();
+
         play_sfx(bn::sound_items::sfx_undo, 90);
         _view->rebuild_pieces();
         return true;
@@ -1254,7 +1264,7 @@ private:
         // Show the status before the search starts
         bn::core::update();
 
-        if(! mc::think(levels[settings.level].search, allowed_root_move, from, to))
+        if(! ai::think(levels[settings.level].search, allowed_root_move, from, to))
         {
             // Should not happen, but never get stuck: take any legal move,
             // preferring captures
@@ -1276,7 +1286,7 @@ private:
         _sidebar.set(4, "");
 
         #ifdef CRUMPY_DEBUG
-        _debug_nodes = mc::last_think_nodes();
+        _debug_nodes = ai::last_think_nodes();
         #endif
 
         // Put the cursor where the computer moved, ready for the reply
@@ -1303,6 +1313,7 @@ private:
         }, [this]{ frame(); });
 
         mc::move_result result = mc::apply_move(from, to);
+        ai::moved(from, to);
         _view->rebuild_pieces();
 
         if(result.promotion)
@@ -1444,8 +1455,12 @@ uint32_t mc_platform_millis()
     return millis;
 }
 
+uint32_t mc_poll_count = 0;
+
 void mc_platform_poll()
 {
+    ++mc_poll_count;
+
     // Called very often from inside the search. Every 100ms let the front-end
     // animate the "Thinking" text and run a frame; each frame waits for VBlank,
     // so doing this less often leaves more time for the search.
@@ -1480,11 +1495,19 @@ uint32_t mc_platform_rand()
     return rng_state;
 }
 
+#ifdef CRUMPY_BENCH
+void run_benchmark();
+#endif
+
 int main()
 {
     bn::core::init();
 
     engine_timer.emplace();
+
+    #ifdef CRUMPY_BENCH
+    run_benchmark();
+    #endif
 
     board_camera = bn::camera_ptr::create(0, 0);
     bn::regular_bg_ptr board_bg = bn::regular_bg_items::chess_board.create_bg(8, 48);
@@ -1492,5 +1515,6 @@ int main()
 
     static game_type game;
     game_instance = &game;
+    ai::set_poll([]{ game_instance->thinking_tick(); });
     game.run();
 }

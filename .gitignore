@@ -10,3 +10,5 @@ tests/host_test
 
 # Python
 __pycache__/
+tests/ai_match
+tests/mcu-max.o

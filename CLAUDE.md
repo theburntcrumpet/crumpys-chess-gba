@@ -1,8 +1,13 @@
 # Crumpy's Chess
 
-A chess game for the Game Boy Advance in C++ with Butano (devkitARM). The AI is a port of the
-MicroChess Arduino engine (github.com/ripred/MicroChess, MIT). The goal is a decent chess game for
-retro handhelds. `README.md` covers the layout, controls and every engine change in detail.
+A chess game for the Game Boy Advance in C++ with Butano (devkitARM). The goal is a decent chess
+game for retro handhelds. `README.md` covers the layout, controls and every engine change in
+detail.
+
+- The CPU player is mcu-max (github.com/Gissio/mcu-max, MIT, based on micro-Max), in `src/mcumax/`.
+- The game state, history and undo still use the MicroChess port in `src/microchess/`.
+- Git: `main` is the stable branch. The `mcu-max` branch holds the engine switch while it's being
+  tested.
 
 ## Building
 
@@ -28,7 +33,17 @@ retro handhelds. `README.md` covers the layout, controls and every engine change
 - `src/chess_rules.*`: strict legal-move generation and checkmate/stalemate/draw detection.
   It passes the standard perft counts. MicroChess's own move rules are loose, so this layer
   decides what both the player and the AI may play.
-- `src/microchess/`: the engine port.
+- `src/ai_engine.*`: the CPU player. It wraps mcu-max and keeps it in sync: `ai::moved()` after
+  every move, `ai::resync()` (FEN) after undo.
+- `src/mcumax/mcu-max.bn_iwram.c`: mcu-max with small patches marked "Crumpy's Chess".
+  - The search runs as ARM code in IWRAM, and the hash table is in EWRAM.
+  - A stopped search returns the last completed iteration's move, so `node_hard_max` caps the
+    time.
+  - It searches about 1,200 nodes a second on the GBA.
+- `src/bench.cpp`: GBA speed benchmark (`make clean && make BENCH=1`). Run it headless with
+  `QT_QPA_PLATFORM=offscreen mgba-qt -C logToStdout=1 -C logLevel=255 -l 255 crumpys-chess.gba`
+  and read the `GBA Debug:` lines. Rebuild without `BENCH` afterwards.
+- `src/microchess/`: the engine port, now only used for game state (its search is unused).
   - `mc_platform.h` replaces `Arduino.h`.
   - `mc_engine.*` is the small API used by the front end (`new_game`, `think`, `apply_move`,
     `save_state`/`load_state`).
@@ -45,18 +60,18 @@ retro handhelds. `README.md` covers the layout, controls and every engine change
   - The mixer only runs on drawn frames, so `wait_for_sounds()` runs before the AI thinks.
   - Board sprites and the board background share `board_camera`. Create new board sprites
     with `board_sprite()` so they shake with the board.
+- `tests/ai_match.mk`: desktop engine matches with simulated GBA time, plus checks that both
+  engines agree on the board and the legal moves: `./ai_match 40 mx:600:2400:30 mc:1`. Use it
+  to tune `levels[]` in `main.cpp`. `RESYNC=1` also tests the undo FEN path.
 - `tests/`: desktop tests: `cd tests && make -f host_test.mk && ./host_test [games] [level]`.
   They run perft against reference counts plus AI-vs-AI soak games that check legality and engine
   state. The default run is long (over 5 minutes); `./host_test 2 0` is a quick check.
 
 ## Known limitations / possible next steps
 
-- The AI is weak and slow. MicroChess re-scores every piece at every position, which works out
-  to only about 1,000 positions a second on the GBA. Strength is set mostly by the time budget
-  per level (`levels[]` in `main.cpp`: 0.8s / 3s / 7s). Moving the search into IWRAM as ARM code
-  measured slower, probably because those files are compiled without LTO and helper calls stop
-  being inlined. A faster engine core would be the real fix.
-- Promotion is always to a queen; MicroChess can't do anything else.
+- Levels (Novice to Expert) are tuned by desktop matches only. They still need playtesting on the
+  GBA.
+- Promotion is always to a queen; neither engine can do anything else.
 - File letters (A–H) only show in the sidebar cursor readout, because there's no room under the
   board.
 - No music and no saved settings yet.
