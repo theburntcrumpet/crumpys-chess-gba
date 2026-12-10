@@ -152,6 +152,9 @@ played close to randomly. Its search is still in the build but unused.
 
 ## Licences and credits
 
+Crumpy's Chess is under the MIT licence ([LICENSE](LICENSE)), apart from the third-party parts
+below.
+
 Art by Ajay Karat | Devil's Work.shop (Pixel Art Chess Asset Pack,
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), adapted for the GBA. The engines
 are mcu-max (MIT, Gissio, based on micro-Max by H.G. Muller) and MicroChess (MIT,

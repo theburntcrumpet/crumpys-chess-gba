@@ -1,6 +1,8 @@
 # Licences and credits
 
-Crumpy's Chess is built from the following third-party work. Each part keeps its own licence.
+Crumpy's Chess's own code, tools and sound effects are under the MIT licence: see
+[LICENSE](LICENSE). It also includes the following third-party work, and each part keeps its own
+licence.
 
 ## Art: Pixel Art Chess Asset Pack
 
@@ -41,4 +43,4 @@ the `licenses/` folder of the Butano distribution.
 ## Sound
 
 The sound effects in `audio/` were created for this game. They are synthesised by
-`tools/make_sounds.py`.
+`tools/make_sounds.py` and are under the project's MIT licence.
