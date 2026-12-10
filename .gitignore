@@ -1,0 +1,12 @@
+# Build output
+build/
+*.elf
+*.gba
+*.sav
+*.ss[0-9]
+
+# Desktop test binary
+tests/host_test
+
+# Python
+__pycache__/
