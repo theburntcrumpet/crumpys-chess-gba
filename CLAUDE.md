@@ -6,8 +6,8 @@ detail.
 
 - The CPU player is mcu-max (github.com/Gissio/mcu-max, MIT, based on micro-Max), in `src/mcumax/`.
 - The game state, history and undo still use the MicroChess port in `src/microchess/`.
-- Git: `main` is the stable branch. The `mcu-max` branch holds the engine switch while it's being
-  tested.
+- Git: `main` is the stable branch. Try bigger changes on a feature branch first, and merge once
+  they're playtested.
 
 ## Building
 
@@ -69,8 +69,10 @@ detail.
 
 ## Known limitations / possible next steps
 
-- Levels (Novice to Expert) are tuned by desktop matches only. They still need playtesting on the
-  GBA.
+- Levels (Novice to Expert) were tuned by desktop matches. Playtesting suggests they're stronger
+  than the names imply: a chess.com player under 300 finds Novice a fair challenge. If easier
+  levels are wanted, the plan is to make the engine overlook captures and add strength noise,
+  rather than just raising the random-move rate.
 - Promotion is always to a queen; neither engine can do anything else.
 - File letters (A–H) only show in the sidebar cursor readout, because there's no room under the
   board.
