@@ -149,3 +149,11 @@ start position (depth 4), Kiwipete (depth 3) and position 3 (depth 5).
 MicroChess no longer plays: it re-evaluates every piece at every position (about 1,100 positions a
 second on the GBA) and its timed-out searches compare moves searched to different depths, so it
 played close to randomly. Its search is still in the build but unused.
+
+## Licences and credits
+
+Art by Ajay Karat | Devil's Work.shop (Pixel Art Chess Asset Pack,
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), adapted for the GBA. The engines
+are mcu-max (MIT, Gissio, based on micro-Max by H.G. Muller) and MicroChess (MIT,
+Trent M. Wyatt). Built with Butano (zlib, Gustavo Valiente). See [LICENSES.md](LICENSES.md) for
+details and the changes made.
