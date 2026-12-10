@@ -1,0 +1,94 @@
+# Builds the ROM and runs the desktop tests on every push and pull request.
+# Pushing a version tag (e.g. v0.0.1) also publishes a GitHub release with the ROM.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+# Pinned to the versions the game is developed with
+env:
+  BUTANO_VERSION: '21.10.1'
+
+jobs:
+  tests:
+    name: Desktop tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Perft and soak test
+        working-directory: tests
+        run: |
+          make -f host_test.mk
+          ./host_test 2 0
+
+      - name: Engine sync test
+        working-directory: tests
+        run: |
+          make -f ai_match.mk
+          RESYNC=1 ./ai_match 10 mx:600:2400:30 mx:100:400:2:10
+
+  rom:
+    name: GBA ROM
+    runs-on: ubuntu-latest
+    # devkitARM r68
+    container: devkitpro/devkitarm:20260610
+    steps:
+      - name: Install build tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git python3 ca-certificates
+
+      - uses: actions/checkout@v4
+
+      - name: Fetch Butano
+        run: git clone --depth 1 --branch "$BUTANO_VERSION" https://github.com/GValiente/butano.git /opt/butano
+
+      - name: Build
+        env:
+          BUTANO_HOME: /opt/butano
+        run: make -j"$(nproc)" PYTHON=python3
+
+      - name: Name the ROM
+        id: name
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            version="${GITHUB_REF_NAME}"
+          else
+            version="$(echo "${GITHUB_SHA}" | cut -c1-7)"
+          fi
+          rom="crumpys-chess-${version}.gba"
+          cp crumpys-chess.gba "${rom}"
+          echo "rom=${rom}" >> "${GITHUB_OUTPUT}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.name.outputs.rom }}
+          path: ${{ steps.name.outputs.rom }}
+          if-no-files-found: error
+
+  release:
+    name: Release
+    if: github.ref_type == 'tag'
+    needs: [tests, rom]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/*.gba \
+            --repo "${GITHUB_REPOSITORY}" \
+            --title "Crumpy's Chess ${GITHUB_REF_NAME}" \
+            --generate-notes

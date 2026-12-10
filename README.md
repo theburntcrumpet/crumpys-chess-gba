@@ -9,6 +9,14 @@ by H.G. Muller). The game state and undo use a port of the
 
 Set `BUTANO_HOME` to your Butano folder, then run `make`. The ROM is `crumpys-chess.gba`.
 
+GitHub Actions builds the ROM and runs the desktop tests on every push
+(`.github/workflows/build.yml`). The ROM can be downloaded from each run's artifacts. Pushing a
+version tag publishes a release with the ROM attached:
+
+```sh
+git tag v0.0.2 && git push origin v0.0.2
+```
+
 `make clean && make BENCH=1` builds an engine speed benchmark instead of the game (see
 `src/bench.cpp`). Run it headless and read the results from mGBA's log:
 
