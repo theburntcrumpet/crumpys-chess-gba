@@ -1,6 +1,6 @@
 # Pixel Art Chess Asset Pack: licence
 
-The source art in this folder (`board.png`, `board_alt.png`, `bg.png`, `sprites.png`,
+The source art in `graphics/` (`board.png`, `board_alt.png`, `bg.png`, `sprites.png`,
 `numbers.png`, `text.png`, `white_*.png`, `black_*.png`) is from the **Pixel Art Chess Asset
 Pack** by Ajay Karat | Devil's Work.shop. The `.bmp` files are generated from it by
 `tools/convert_assets.py` (see [LICENSES.md](../LICENSES.md) for the changes made).

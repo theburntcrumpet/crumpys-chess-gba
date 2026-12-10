@@ -21,7 +21,7 @@ Changes made (by `tools/convert_assets.py`, which generates the `.bmp` files the
   `labels.bmp`) with indexed palettes.
 - The cursor and highlight sprites (`marks.bmp`) are new, drawn in the pack's colours.
 
-The pack's own licence and attribution text is in [graphics/LICENSE.md](graphics/LICENSE.md).
+The pack's own licence and attribution text is in [licenses/pixel-art-chess-asset-pack.md](licenses/pixel-art-chess-asset-pack.md).
 This project isn't endorsed by Ajay Karat or Devil's Work.shop.
 
 ## Code

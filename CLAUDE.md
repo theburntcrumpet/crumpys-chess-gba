@@ -55,6 +55,9 @@ detail.
   - The board is redrawn at 20px squares, because the original 22px art doesn't fit the
     160px screen.
   - Layout: 12px rank-label gutter, 160×160 board, 68px sidebar.
+- Butano processes every file in `graphics/` and `audio/` and rejects names that start with a
+  capital letter, so keep docs and licences out of those folders (the art licence is in
+  `licenses/`). Rebuild from clean after adding files there.
 - `tools/make_sounds.py` (stdlib only) synthesises `audio/sfx_*.wav`. Sounds must stay
   percussive (wood blocks, snares, toms, kick), never chimes or melodic tones.
   - The mixer only runs on drawn frames, so `wait_for_sounds()` runs before the AI thinks.
